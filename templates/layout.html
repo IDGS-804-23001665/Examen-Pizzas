@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>examePizzas</title>
+        <link rel="stylesheet"
+            href="{{ url_for('static', filename='dist/output.css') }}">
+        <link rel="stylesheet"
+            href="{{ url_for('static', filename='css/main.css') }}">
+    </head>
+    <body class="min-h-screen flex flex-col">
+
+        <nav class="bg-red-700 text-white shadow-md">
+            <div
+                class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+                <a href="{{ url_for('index') }}"
+                    class="flex items-center gap-2 font-bold text-lg tracking-wide">
+                    examePizzas
+                </a>
+                <div class="flex items-center gap-6 text-sm font-medium">
+                    <a href="{{ url_for('pedidos.nuevo_pedido') }}"
+                        class="hover:text-red-200 transition-colors">Nuevo
+                        Pedido</a>
+                    <a href="{{ url_for('ventas.index') }}"
+                        class="hover:text-red-200 transition-colors">Ventas</a>
+                </div>
+            </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="max-w-6xl mx-auto px-4 mt-4 w-full">
+            {% for category, message in messages %}
+            <div class="px-4 py-3 rounded text-sm mb-2 border
+            {% if category == 'error' %}bg-red-100 border-red-300 text-red-700
+            {% else %}bg-green-100 border-green-300 text-green-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <main class="flex-1 max-w-6xl mx-auto w-full px-4 py-8">
+            {% block container %}{% endblock %}
+        </main>
+
+        <footer class="bg-red-700 text-red-200 text-center text-xs py-3">
+            examePizzas — IDGS804
+        </footer>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+    </body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<div class="flex flex-col items-center justify-center py-20 text-center">
+    <div class="text-6xl mb-4"></div>
+    <h1 class="text-3xl font-bold text-slate-800 mb-3">Bienvenido a
+        examePizzas</h1>
+    <p class="text-slate-500 text-sm mb-8">Sistema de registro de pedidos y
+        consulta de ventas.</p>
+    <div class="flex gap-4">
+        <a href="{{ url_for('pedidos.nuevo_pedido') }}"
+            class="bg-red-600 hover:bg-red-700 text-white font-medium px-6 py-3 rounded-lg transition-colors">
+            Nuevo Pedido
+        </a>
+        <a href="{{ url_for('ventas.index') }}"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-6 py-3 rounded-lg transition-colors">
+            Consultar Ventas
+        </a>
+    </div>
+</div>
+
+{% endblock %}

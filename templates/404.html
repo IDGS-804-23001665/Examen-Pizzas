@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<div class="flex flex-col items-center justify-center py-20 text-center">
+    <h1 class="text-4xl font-bold text-slate-800 mb-2">404</h1>
+    <p class="text-slate-500 mb-6">Página no encontrada.</p>
+    <a href="{{ url_for('index') }}"
+        class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">
+        Volver al inicio
+    </a>
+</div>
+
+{% endblock %}

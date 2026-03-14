@@ -1,0 +1,172 @@
+{% extends "layout.html" %}
+{% block container %}
+{% import "_macros.html" as macros %}
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+
+    <form method="POST" action="{{ url_for('pedidos.agregar_pizza') }}"
+        novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid grid-cols-3 gap-4 mb-4 pb-4 border-b border-slate-200">
+            {{ macros.camposNuevos(form_cliente.nombre, class="input-field") }}
+            {{ macros.camposNuevos(form_cliente.direccion, class="input-field")
+            }}
+            {{ macros.camposNuevos(form_cliente.telefono, class="input-field")
+            }}
+        </div>
+        <div class="grid grid-cols-3 gap-4 mb-4 pb-4 border-b border-slate-200">
+            <div>
+                <label
+                    class="block text-xs font-semibold text-slate-600 mb-2">Tamano
+                    Pizza</label>
+                <div class="space-y-1">
+                    {% for value, label in form_pizza.tamano.choices %}
+                    <label
+                        class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                        <input type="radio" name="tamano" value="{{ value }}"
+                            class="accent-red-600"
+                            {% if loop.first %}checked{% endif %}>
+                        {{ label }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div>
+                <label
+                    class="block text-xs font-semibold text-slate-600 mb-2">Ingredientes</label>
+                <div class="space-y-1">
+                    {% for value, label in form_pizza.ingredientes.choices %}
+                    <label
+                        class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                        <input type="checkbox" name="ingredientes"
+                            value="{{ value }}"
+                            class="accent-red-600">
+                        {{ label }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="flex flex-col justify-between">
+                <div>
+                    {{ macros.camposNuevos(form_cliente.fecha,
+                    class="input-field", type="date") }}
+                    <label
+                        class="block text-xs font-semibold text-slate-600 mb-1">Num.
+                        de Pizzas</label>
+                    <input type="number" name="cantidad" min="1"
+                        class="input-field mb-3">
+                </div>
+                <button type="submit"
+                    class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors w-full">
+                    Agregar
+                </button>
+            </div>
+        </div>
+    </form>
+    <div class="grid grid-cols-3 gap-4">
+        <div class="col-span-2">
+            <table
+                class="w-full text-sm text-left text-slate-600 border border-slate-200 rounded-lg overflow-hidden">
+                <thead
+                    class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+                    <tr>
+                        <th class="px-3 py-2">Tamano</th>
+                        <th class="px-3 py-2">Ingredientes</th>
+                        <th class="px-3 py-2 text-center">Num. Pizzas</th>
+                        <th class="px-3 py-2 text-right">SubTotal</th>
+                        <th class="px-3 py-2"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if carrito %}
+                    {% for item in carrito %}
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="px-3 py-2 font-medium text-slate-700">{{
+                            item.tamano }}</td>
+                        <td class="px-3 py-2 text-xs">{{ item.ingredientes
+                            }}</td>
+                        <td class="px-3 py-2 text-center">{{ item.cantidad
+                            }}</td>
+                        <td class="px-3 py-2 text-right font-semibold">${{
+                            item.subtotal }}</td>
+                        <td class="px-3 py-2 text-center">
+                            <form method="POST"
+                                action="{{ url_for('pedidos.quitar_pizza', index=loop.index0) }}"
+                                novalidate>
+                                <input type="hidden" name="csrf_token"
+                                    value="{{ csrf_token() }}">
+                                <button type="submit"
+                                    class="text-red-500 hover:text-red-700 text-xs font-medium">
+                                    Quitar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5"
+                            class="px-3 py-6 text-center text-slate-400 text-xs">
+                            Sin pizzas agregadas.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            <div class="flex justify-between mt-3">
+                <div class="text-xs text-slate-400 flex items-center">
+                    {% if carrito %}
+                    Total: <span class="font-bold text-red-700 ml-1 text-sm">${{
+                        carrito | sum(attribute='subtotal') }}</span>
+                    {% endif %}
+                </div>
+                {% if carrito %}
+                <form method="POST"
+                    action="{{ url_for('pedidos.terminar_pedido') }}"
+                    novalidate>
+                    <input type="hidden" name="csrf_token"
+                        value="{{ csrf_token() }}">
+                    <button type="submit"
+                        class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-6 py-2 rounded-lg transition-colors">
+                        Terminar
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <p
+                class="text-xs font-semibold text-slate-600 mb-3 text-center">Ventas
+                del dia</p>
+
+            {% if ventas_hoy %}
+            <div class="space-y-2 mb-3">
+                {% for v in ventas_hoy %}
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-700 font-medium">{{ v.nombre
+                        }}</span>
+                    <span class="font-semibold text-slate-800">total ${{ v.total
+                        }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="border-t border-slate-300 pt-2 text-center">
+                <p class="text-sm font-bold text-slate-800">
+                    Ventas totales del dia: ${{ ventas_hoy |
+                    sum(attribute='total') }}
+                </p>
+            </div>
+            {% else %}
+            <p class="text-xs text-slate-400 text-center">Sin ventas hoy.</p>
+            {% endif %}
+
+            <a href="{{ url_for('ventas.index') }}"
+                class="block mt-4 text-center bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition-colors">
+                Ventas totales por dia
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

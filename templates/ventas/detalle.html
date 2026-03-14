@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<div class="mb-4">
+    <a href="{{ url_for('ventas.index') }}"
+        class="text-sm text-red-600 hover:text-red-800 font-medium">
+        &larr; Volver a ventas
+    </a>
+</div>
+
+<div
+    class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-2xl mx-auto">
+
+    <h2 class="text-xl font-bold text-slate-800 mb-1">Detalle del Pedido #{{
+        pedido.id_pedido }}</h2>
+    <p class="text-sm text-slate-400 mb-6">{{ pedido.fecha.strftime('%d/%m/%Y')
+        }}</p>
+
+    <div class="grid grid-cols-3 gap-4 mb-6 text-sm">
+        <div>
+            <p
+                class="text-xs text-slate-400 font-medium uppercase mb-1">Cliente</p>
+            <p class="text-slate-700 font-semibold">{{ pedido.cliente.nombre
+                }}</p>
+        </div>
+        <div>
+            <p
+                class="text-xs text-slate-400 font-medium uppercase mb-1">Direccion</p>
+            <p class="text-slate-600">{{ pedido.cliente.direccion }}</p>
+        </div>
+        <div>
+            <p
+                class="text-xs text-slate-400 font-medium uppercase mb-1">Telefono</p>
+            <p class="text-slate-600">{{ pedido.cliente.telefono }}</p>
+        </div>
+    </div>
+
+    <table class="w-full text-sm text-left text-slate-600 mb-4">
+        <thead
+            class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+            <tr>
+                <th class="px-4 py-2">Tamano</th>
+                <th class="px-4 py-2">Ingredientes</th>
+                <th class="px-4 py-2 text-center">Cant.</th>
+                <th class="px-4 py-2 text-right">Precio unit.</th>
+                <th class="px-4 py-2 text-right">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detalle, pizza in detalles %}
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="px-4 py-2 font-medium text-slate-700">{{ pizza.tamano
+                    }}</td>
+                <td class="px-4 py-2 text-xs">{{ pizza.ingredientes }}</td>
+                <td class="px-4 py-2 text-center">{{ detalle.cantidad }}</td>
+                <td class="px-4 py-2 text-right">${{ pizza.precio }}</td>
+                <td class="px-4 py-2 text-right font-semibold">${{
+                    detalle.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="bg-slate-50">
+                <td colspan="4"
+                    class="px-4 py-3 text-right font-semibold text-slate-700">
+                    Total del pedido:
+                </td>
+                <td class="px-4 py-3 text-right font-bold text-red-700 text-lg">
+                    ${{ pedido.total }}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+{% endblock %}
